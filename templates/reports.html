@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Reports - AeroDesk{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+<article class="card"><h2>Total revenue</h2><p class="big">₹{{ "%.2f"|format(revenue) }}</p></article>
+<h2>Flight occupancy</h2>
+<div class="table-wrap"><table><thead><tr><th>Flight</th><th>Seats</th><th>Available</th><th>Occupancy</th></tr></thead>
+<tbody>{% for row in occupancy %}<tr><td>{{ row.flight_number }}</td><td>{{ row.booked_seats }}/{{ row.capacity }}</td><td>{{ row.available_seats }}</td><td>{{ row.occupancy_percent }}%</td></tr>
+{% else %}<tr><td colspan="4">No occupancy data.</td></tr>{% endfor %}</tbody></table></div>
+<h2>Monthly revenue</h2>
+<div class="table-wrap"><table><thead><tr><th>Month</th><th>Paid revenue</th></tr></thead>
+<tbody>{% for row in monthly_revenue %}<tr><td>{{ row.month }}</td><td>₹{{ "%.2f"|format(row.revenue) }}</td></tr>
+{% else %}<tr><td colspan="2">No payment data.</td></tr>{% endfor %}</tbody></table></div>
+<h2>Passenger statistics</h2>
+<div class="table-wrap"><table><thead><tr><th>Passenger</th><th>Bookings</th><th>Paid spending</th></tr></thead>
+<tbody>{% for row in passenger_stats %}<tr><td>{{ row.name }}</td><td>{{ row.bookings }}</td><td>₹{{ "%.2f"|format(row.spending) }}</td></tr>
+{% else %}<tr><td colspan="3">No passenger data.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}AeroDesk - Flight Reservations{% endblock %}
+{% block content %}
+<section class="hero-shell">
+  <div class="hero-copy">
+    <p class="eyebrow"><span></span> FLIGHT RESERVATION MANAGEMENT</p>
+    <h1>Where do you<br>want to <em>fly?</em></h1>
+    <p class="hero-lead">Search live schedules, compare available seats, and plan your next journey with AeroDesk.</p>
+  </div>
+
+  <div class="search-card">
+    <div class="trip-tabs" aria-label="Trip type">
+      <button class="trip-tab active" type="button">Round trip</button>
+      <button class="trip-tab" type="button">One way</button>
+      <button class="trip-tab" type="button">Multi-city</button>
+    </div>
+    <form class="flight-search" method="get" action="{{ url_for('flights') }}">
+      <label class="search-field">
+        <span>From</span>
+        <input name="from" maxlength="3" placeholder="DEL" autocomplete="off" required>
+        <small>New Delhi</small>
+      </label>
+      <span class="route-divider" aria-hidden="true">⇄</span>
+      <label class="search-field">
+        <span>To</span>
+        <input name="to" maxlength="3" placeholder="BOM" autocomplete="off" required>
+        <small>Mumbai</small>
+      </label>
+      <label class="search-field">
+        <span>Departure</span>
+        <input type="date" name="date" required>
+      </label>
+      <button class="search-button" type="submit" aria-label="Search flights">
+        <span>Search</span>
+        <b aria-hidden="true">→</b>
+      </button>
+    </form>
+  </div>
+
+  <div class="hero-art" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="cloud cloud-one"></div>
+    <div class="cloud cloud-two"></div>
+    <div class="plane">✈</div>
+  </div>
+</section>
+
+<section class="popular-section">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow"><span></span> EXPLORE</p>
+      <h2>Popular destinations</h2>
+    </div>
+    <a href="{{ url_for('flights') }}">View all flights <b>→</b></a>
+  </div>
+
+  <div class="destination-grid">
+    <a class="destination-card destination-mumbai" href="{{ url_for('flights') }}?to=BOM">
+      <div><span>Mumbai</span><small>India · BOM</small></div>
+    </a>
+    <a class="destination-card destination-goa" href="{{ url_for('flights') }}?to=GOI">
+      <div><span>Goa</span><small>India · GOI</small></div>
+    </a>
+    <a class="destination-card destination-dubai" href="{{ url_for('flights') }}?to=DXB">
+      <div><span>Dubai</span><small>UAE · DXB</small></div>
+    </a>
+  </div>
+</section>
+{% endblock %}

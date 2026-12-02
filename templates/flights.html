@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Flights - AeroDesk{% endblock %}
+{% block content %}
+<h1>Flight schedules</h1>
+<form class="search-form" method="get">
+  <label>From (airport code)<input name="from" maxlength="3" value="{{ search.get('from','') }}"></label>
+  <label>To (airport code)<input name="to" maxlength="3" value="{{ search.get('to','') }}"></label>
+  <label>Departure date<input type="date" name="date" value="{{ search.get('date','') }}"></label>
+  <button type="submit">Search flights</button>
+</form>
+<div class="table-wrap"><table>
+  <thead><tr><th>Flight</th><th>Route</th><th>Departure</th><th>Arrival</th><th>Seats</th><th>Fare</th><th></th></tr></thead>
+  <tbody>{% for flight in flights %}
+    <tr><td>{{ flight.flight_number }}</td><td>{{ flight.origin }} → {{ flight.destination }}</td>
+    <td>{{ flight.departure_time }}</td><td>{{ flight.arrival_time }}</td><td>{{ flight.available_seats }} / {{ flight.capacity }}</td>
+    <td>₹{{ "%.2f"|format(flight.base_fare) }}</td>
+    <td>{% if current_user %}<a href="{{ url_for('book', flight_id=flight.flight_id) }}">Book</a>{% else %}<a href="{{ url_for('login') }}">Sign in to book</a>{% endif %}</td></tr>
+  {% else %}
+    <tr><td colspan="7">No matching future flights found.</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endblock %}

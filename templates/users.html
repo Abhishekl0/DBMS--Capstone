@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}User Access - AeroDesk{% endblock %}
+{% block content %}
+<h1>User access</h1>
+<section class="form-card">
+  <h2>Create staff or passenger</h2>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Name<input name="name" maxlength="100" required></label>
+    <label>Email<input type="email" name="email" maxlength="120" required></label>
+    <label>Temporary password<input type="password" name="password" minlength="10" required></label>
+    <label>Role<select name="role" required><option value="staff">Staff</option><option value="passenger">Passenger</option></select></label>
+    <button type="submit">Create account</button>
+  </form>
+</section>
+<h2>Accounts</h2>
+<div class="table-wrap"><table class="user-access-table">
+  <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Access</th></tr></thead>
+  <tbody>{% for user in users %}
+    <tr>
+      <td>{{ user.name }}</td>
+      <td>{{ user.email }}</td>
+      <td>{{ user.role }}</td>
+      <td>{{ 'Active' if user.is_active else 'Disabled' }}</td>
+      <td>
+        {% if user.role == 'passenger' %}
+          <form method="post" action="{{ url_for('user_status', user_id=user.user_id) }}"
+                {% if user.is_active %}onsubmit="return confirm('Deactivate this passenger? Existing bookings will be kept.');"{% endif %}>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="action" value="{{ 'deactivate' if user.is_active else 'activate' }}">
+            <button type="submit" class="{{ 'danger' if user.is_active else '' }}">
+              {{ 'Deactivate' if user.is_active else 'Reactivate' }}
+            </button>
+          </form>
+        {% else %}-{% endif %}
+      </td>
+    </tr>
+  {% else %}<tr><td colspan="5">No accounts.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

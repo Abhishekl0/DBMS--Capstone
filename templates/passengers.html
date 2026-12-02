@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Passengers - AeroDesk{% endblock %}
+{% block content %}
+<h1>Passenger directory</h1>
+<div class="table-wrap"><table>
+  <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Bookings</th></tr></thead>
+  <tbody>{% for passenger in passengers %}
+    <tr><td>{{ passenger.name }}</td><td>{{ passenger.email }}</td><td>{{ passenger.phone or '—' }}</td><td>{{ passenger.booking_count }}</td></tr>
+  {% else %}<tr><td colspan="4">No passenger records.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

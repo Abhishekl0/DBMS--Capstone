@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Bookings - AeroDesk{% endblock %}
+{% block content %}
+<h1>Bookings</h1>
+<div class="table-wrap"><table>
+  <thead><tr><th>Reference</th><th>Passenger</th><th>Flight</th><th>Route</th><th>Seat</th><th>Fare</th><th>Booking</th><th>Payment</th><th></th></tr></thead>
+  <tbody>{% for booking in bookings %}
+    <tr><td>{{ booking.booking_reference }}</td><td>{{ booking.passenger_name }}</td><td>{{ booking.flight_number }}</td>
+    <td>{{ booking.origin }} → {{ booking.destination }}</td><td>{{ booking.seat_number }}</td>
+    <td>₹{{ "%.2f"|format(booking.total_fare) }}</td><td>{{ booking.booking_status }}</td><td>{{ booking.payment_status or 'N/A' }}</td>
+    <td>{% if booking.booking_status != 'Cancelled' %}<form method="post" action="{{ url_for('cancel', booking_id=booking.booking_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger">Cancel</button></form>{% endif %}</td></tr>
+  {% else %}
+    <tr><td colspan="9">No bookings yet.</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endblock %}

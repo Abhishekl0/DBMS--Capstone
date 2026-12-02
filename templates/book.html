@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Book Flight - AeroDesk{% endblock %}
+{% block content %}
+<section class="form-card">
+  <h1>{{ flight.flight_number }}: {{ flight.origin }} → {{ flight.destination }}</h1>
+  <p>{{ flight.departure_time }} — ₹{{ "%.2f"|format(flight.base_fare) }}</p>
+  <form method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if current_user.role in ['admin', 'staff'] %}
+      <label>Passenger
+        <select name="passenger_id" required>
+          <option value="">Choose a passenger</option>
+          {% for passenger in passengers %}
+            <option value="{{ passenger.passenger_id }}">{{ passenger.name }} ({{ passenger.email }})</option>
+          {% endfor %}
+        </select>
+      </label>
+    {% endif %}
+    <label>Seat number<input name="seat" placeholder="12A" required></label>
+    <button type="submit">Confirm booking</button>
+  </form>
+</section>
+{% endblock %}

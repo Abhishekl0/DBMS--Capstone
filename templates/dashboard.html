@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - AeroDesk{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+{% if stats %}
+<div class="stats">
+  <article><strong>{{ stats.flights }}</strong><span>Flights</span></article>
+  <article><strong>{{ stats.passengers }}</strong><span>Passengers</span></article>
+  <article><strong>{{ stats.bookings }}</strong><span>Bookings</span></article>
+  <article><strong>₹{{ "%.2f"|format(stats.revenue) }}</strong><span>Revenue</span></article>
+</div>
+{% endif %}
+{% endblock %}
