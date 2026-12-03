@@ -46,8 +46,9 @@ USE flight_management;
 
 1. `sql/01_flight_reservation_database.sql` — the supplied `flight_reservation_system.sql`, preserving its tables and sample records.
 2. `sql/02_application_enhancements.sql` — adds application users, booking references, procedures, triggers, and updated occupancy reporting.
+3. `sql/03_additional_sample_flights.sql` — adds Goa and Dubai airports plus upcoming sample flights. This additive script can be rerun safely.
 
-The first script drops and recreates its source tables, so import it only into a fresh/backup database. The separately supplied `flight_management.sql` is kept as `sql/reference_flight_management.sql`; it is an older variant, so do not import it over the selected reservation schema. Run enhancement script 2 once after script 1; its `ALTER TABLE` and routine creation statements are not repeatable.
+The first script drops and recreates its source tables, so import it only into a fresh/backup database. The separately supplied `flight_management.sql` is kept as `sql/reference_flight_management.sql`; it is an older variant, so do not import it over the selected reservation schema. Run enhancement script 2 once after script 1; its `ALTER TABLE` and routine creation statements are not repeatable. Run script 3 after scripts 1 and 2 to add more sample schedules without resetting existing data.
 
 ### Create the first administrator
 
@@ -110,10 +111,10 @@ Railway can host the Flask app and a MySQL service. The app reads the standard `
    ```
 
    Generate a secret locally with `python -c "import secrets; print(secrets.token_hex(32))"` and paste the result into Railway. Do not commit it.
-5. Connect to the Railway MySQL service using its public TCP proxy details in MySQL Workbench. Create the `flight_management` database, then run `sql/01_flight_reservation_database.sql` followed by `sql/02_application_enhancements.sql`. Script 1 drops and recreates its source tables, so use a fresh database.
+5. Connect to the Railway MySQL service using its public TCP proxy details in MySQL Workbench. Create the `flight_management` database, then run `sql/01_flight_reservation_database.sql`, `sql/02_application_enhancements.sql`, and `sql/03_additional_sample_flights.sql` in that order. Script 1 drops and recreates its source tables, so use a fresh database.
 6. Generate a public domain for the Flask service in Railway. Open that URL to verify the site.
 
-Railway supplies `PORT` automatically. Do not set it manually. Create the first administrator only after the cloud database has both SQL scripts applied.
+Railway supplies `PORT` automatically. Do not set it manually. Create the first administrator only after all three SQL scripts have been applied to the cloud database.
 
 ## Project layout
 
@@ -144,4 +145,4 @@ Tests that do not need a MySQL server:
 python -m unittest discover -s tests -v
 ```
 
-Database-backed booking, procedure, trigger, and report behavior requires MySQL with both SQL scripts applied. Check the troubleshooting and demonstration notes in `docs/`.
+Database-backed booking, procedure, trigger, and report behavior requires MySQL with the SQL scripts applied in order. Check the troubleshooting and demonstration notes in `docs/`.

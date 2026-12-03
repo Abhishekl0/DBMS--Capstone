@@ -1,41 +1,130 @@
 {% extends "base.html" %}
 {% block title %}User Access - AeroDesk{% endblock %}
 {% block content %}
-<h1>User access</h1>
-<section class="form-card">
-  <h2>Create staff or passenger</h2>
-  {% if error %}<p class="error">{{ error }}</p>{% endif %}
-  <form method="post">
+<section class="page-heading user-access-heading">
+  <div>
+    <p class="eyebrow">SECURITY &amp; ACCESS</p>
+    <h1>Manage user access</h1>
+    <p>Create staff and passenger accounts, and manage passenger sign-in access.</p>
+  </div>
+  <span class="user-access-admin-label">ADMIN CONTROL</span>
+</section>
+
+{% if users_available %}
+<section class="user-access-overview" aria-label="Account overview">
+  <div class="user-access-overview-intro">
+    <span class="user-access-overview-mark">ACL</span>
+    <div>
+      <strong>Access overview</strong>
+      <small>Account status across AeroDesk</small>
+    </div>
+  </div>
+  <div class="user-access-metrics">
+    <div><strong>{{ users|length }}</strong><span>Total accounts</span></div>
+    <div><strong>{{ users|selectattr('is_active')|list|length }}</strong><span>Active</span></div>
+    <div><strong>{{ users|rejectattr('is_active')|list|length }}</strong><span>Disabled</span></div>
+  </div>
+</section>
+{% else %}
+<section class="user-access-unavailable" role="alert">
+  <span class="user-access-unavailable-icon">!</span>
+  <div>
+    <h2>Account list unavailable</h2>
+    <p>Accounts could not be loaded. Check the database connection and refresh this page.</p>
+  </div>
+</section>
+{% endif %}
+
+<section class="user-access-create">
+  <div class="user-access-section-heading">
+    <div>
+      <p class="eyebrow">ACCOUNT SETUP</p>
+      <h2>Create an account</h2>
+      <p>Staff can access operations and reports; passengers can manage their bookings.</p>
+    </div>
+    <span class="user-access-admin-label">ADMIN ONLY</span>
+  </div>
+  {% if error %}<p class="user-access-form-error" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" class="user-access-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-    <label>Name<input name="name" maxlength="100" required></label>
-    <label>Email<input type="email" name="email" maxlength="120" required></label>
-    <label>Temporary password<input type="password" name="password" minlength="10" required></label>
-    <label>Role<select name="role" required><option value="staff">Staff</option><option value="passenger">Passenger</option></select></label>
-    <button type="submit">Create account</button>
+    <div class="user-access-form-grid">
+      <label>Name
+        <input name="name" maxlength="100" autocomplete="name" required>
+      </label>
+      <label>Email
+        <input type="email" name="email" maxlength="120" autocomplete="email" required>
+      </label>
+      <label>Temporary password
+        <input type="password" name="password" minlength="10" autocomplete="new-password" required>
+        <small>Use at least 10 characters and share it securely.</small>
+      </label>
+      <label>Account role
+        <select name="role" required>
+          <option value="staff">Staff</option>
+          <option value="passenger">Passenger</option>
+        </select>
+      </label>
+    </div>
+    <div class="user-access-form-footer">
+      <p>Passenger access can be disabled or restored without deleting booking history.</p>
+      <button type="submit" {% if not users_available %}disabled{% endif %}>Create account <span aria-hidden="true">→</span></button>
+    </div>
   </form>
 </section>
-<h2>Accounts</h2>
-<div class="table-wrap"><table class="user-access-table">
-  <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Access</th></tr></thead>
-  <tbody>{% for user in users %}
-    <tr>
-      <td>{{ user.name }}</td>
-      <td>{{ user.email }}</td>
-      <td>{{ user.role }}</td>
-      <td>{{ 'Active' if user.is_active else 'Disabled' }}</td>
-      <td>
-        {% if user.role == 'passenger' %}
-          <form method="post" action="{{ url_for('user_status', user_id=user.user_id) }}"
-                {% if user.is_active %}onsubmit="return confirm('Deactivate this passenger? Existing bookings will be kept.');"{% endif %}>
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <input type="hidden" name="action" value="{{ 'deactivate' if user.is_active else 'activate' }}">
-            <button type="submit" class="{{ 'danger' if user.is_active else '' }}">
-              {{ 'Deactivate' if user.is_active else 'Reactivate' }}
-            </button>
-          </form>
-        {% else %}-{% endif %}
-      </td>
-    </tr>
-  {% else %}<tr><td colspan="5">No accounts.</td></tr>{% endfor %}</tbody>
-</table></div>
+
+{% if users_available %}
+<section class="user-directory-section" aria-label="Account directory">
+  <div class="user-access-section-heading user-directory-heading">
+    <div>
+      <h2>Account directory</h2>
+      <p>Review account roles and current access status.</p>
+    </div>
+    <span class="user-access-count">{{ users|length }} accounts</span>
+  </div>
+  <div class="table-wrap user-access-table-wrap">
+    <table class="user-access-table">
+      <thead>
+        <tr><th>Account</th><th>Email</th><th>Role</th><th>Status</th><th>Access</th></tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td>
+            <div class="user-access-identity">
+              <span class="user-access-avatar">{{ (user.name or '?')[:1]|upper }}</span>
+              <span><strong>{{ user.name }}</strong><small>Account #{{ user.user_id }}</small></span>
+            </div>
+          </td>
+          <td><a class="user-access-email" href="mailto:{{ user.email }}">{{ user.email }}</a></td>
+          <td><span class="user-role-badge role-{{ user.role }}">{{ user.role|title }}</span></td>
+          <td>
+            <span class="user-status-badge {{ 'status-active' if user.is_active else 'status-disabled' }}">
+              <span aria-hidden="true"></span>{{ 'Active' if user.is_active else 'Disabled' }}
+            </span>
+          </td>
+          <td>
+            {% if user.role == 'passenger' %}
+            <form method="post" action="{{ url_for('user_status', user_id=user.user_id) }}"
+                  {% if user.is_active %}onsubmit="return confirm('Deactivate this passenger? Existing bookings will be kept.');"{% endif %}>
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <input type="hidden" name="action" value="{{ 'deactivate' if user.is_active else 'activate' }}">
+              <button type="submit" class="user-access-action {{ 'action-disable' if user.is_active else 'action-enable' }}">
+                {{ 'Deactivate' if user.is_active else 'Reactivate' }}
+              </button>
+            </form>
+            {% elif user.role == 'admin' %}
+            <span class="user-access-protected">Protected</span>
+            {% else %}
+            <span class="user-access-protected">Staff account</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td class="user-access-empty" colspan="5">No accounts have been created yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
 {% endblock %}

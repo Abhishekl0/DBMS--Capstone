@@ -4,7 +4,7 @@
 
 1. Start the MySQL 8 service.
 2. Confirm `.env` points to `flight_management`.
-3. If this is a fresh setup, apply both SQL scripts and create an admin.
+3. If this is a fresh setup, apply all three SQL scripts in order and create an admin.
 4. Start Flask with `python run.py`.
 5. In MySQL Workbench, keep a query tab ready for the SQL checks below.
 
@@ -33,7 +33,7 @@ Payment rows are simulated demo records, not real charges. A cancelled seat is n
 
 ## Troubleshooting
 
-- **Can't connect to MySQL:** verify the Windows MySQL service, `.env` credentials, port 3306, and that both SQL scripts succeeded.
+- **Can't connect to MySQL:** verify the Windows MySQL service, `.env` credentials, port 3306, and that the required SQL scripts succeeded.
 - **Unknown procedure/view:** apply `02_application_enhancements.sql` after the schema script.
 - **CSRF error:** load the form page again and submit its current form token.
 - **Port occupied:** set `FLASK_PORT` in `.env` to an available local port.

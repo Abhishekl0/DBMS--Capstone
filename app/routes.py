@@ -361,7 +361,12 @@ def register_routes(app):
             logger.exception("Database error while loading reports")
             flash("Could not load reports.", "error")
             return render_template(
-                "reports.html", revenue=0, occupancy=[], monthly_revenue=[], passenger_stats=[]
+                "reports.html",
+                revenue=0,
+                occupancy=[],
+                monthly_revenue=[],
+                passenger_stats=[],
+                reports_available=False,
             ), 503
         return render_template(
             "reports.html",
@@ -369,6 +374,7 @@ def register_routes(app):
             occupancy=occupancy,
             monthly_revenue=monthly_revenue,
             passenger_stats=passenger_stats,
+            reports_available=True,
         )
 
     @app.get("/passengers")
@@ -387,8 +393,16 @@ def register_routes(app):
         except (pymysql.MySQLError, RuntimeError):
             logger.exception("Database error while listing passengers")
             flash("Could not load the passenger directory.", "error")
-            return render_template("passengers.html", passengers=[]), 503
-        return render_template("passengers.html", passengers=rows)
+            return render_template(
+                "passengers.html",
+                passengers=[],
+                passengers_available=False,
+            ), 503
+        return render_template(
+            "passengers.html",
+            passengers=rows,
+            passengers_available=True,
+        )
 
     @app.route("/users", methods=("GET", "POST"))
     @roles_required("admin")
@@ -433,6 +447,7 @@ def register_routes(app):
                 except pymysql.MySQLError:
                     logger.exception("Database error while creating a user")
                     error = "Could not create the account. Check the database connection."
+        users_available = True
         try:
             with get_db() as connection, connection.cursor() as cursor:
                 cursor.execute(
@@ -444,7 +459,16 @@ def register_routes(app):
             logger.exception("Database error while listing users")
             flash("Could not load user accounts.", "error")
             rows = []
-        return render_template("users.html", users=rows, error=error)
+            users_available = False
+        return (
+            render_template(
+                "users.html",
+                users=rows,
+                error=error,
+                users_available=users_available,
+            ),
+            200 if users_available else 503,
+        )
 
     @app.post("/users/<int:user_id>/status")
     @roles_required("admin")

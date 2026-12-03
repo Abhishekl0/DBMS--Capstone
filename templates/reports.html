@@ -1,18 +1,119 @@
 {% extends "base.html" %}
 {% block title %}Reports - AeroDesk{% endblock %}
 {% block content %}
-<h1>Reports</h1>
-<article class="card"><h2>Total revenue</h2><p class="big">₹{{ "%.2f"|format(revenue) }}</p></article>
-<h2>Flight occupancy</h2>
-<div class="table-wrap"><table><thead><tr><th>Flight</th><th>Seats</th><th>Available</th><th>Occupancy</th></tr></thead>
-<tbody>{% for row in occupancy %}<tr><td>{{ row.flight_number }}</td><td>{{ row.booked_seats }}/{{ row.capacity }}</td><td>{{ row.available_seats }}</td><td>{{ row.occupancy_percent }}%</td></tr>
-{% else %}<tr><td colspan="4">No occupancy data.</td></tr>{% endfor %}</tbody></table></div>
-<h2>Monthly revenue</h2>
-<div class="table-wrap"><table><thead><tr><th>Month</th><th>Paid revenue</th></tr></thead>
-<tbody>{% for row in monthly_revenue %}<tr><td>{{ row.month }}</td><td>₹{{ "%.2f"|format(row.revenue) }}</td></tr>
-{% else %}<tr><td colspan="2">No payment data.</td></tr>{% endfor %}</tbody></table></div>
-<h2>Passenger statistics</h2>
-<div class="table-wrap"><table><thead><tr><th>Passenger</th><th>Bookings</th><th>Paid spending</th></tr></thead>
-<tbody>{% for row in passenger_stats %}<tr><td>{{ row.name }}</td><td>{{ row.bookings }}</td><td>₹{{ "%.2f"|format(row.spending) }}</td></tr>
-{% else %}<tr><td colspan="3">No passenger data.</td></tr>{% endfor %}</tbody></table></div>
+<section class="page-heading reports-heading">
+  <div>
+    <p class="eyebrow"><span></span> BUSINESS INSIGHTS</p>
+    <h1>Reports &amp; analytics</h1>
+    <p>Review revenue, flight occupancy, and passenger activity.</p>
+  </div>
+  <a class="reports-primary-link" href="{{ url_for('bookings') }}">View bookings <span aria-hidden="true">→</span></a>
+</section>
+
+{% if reports_available %}
+<section class="reports-kpis" aria-label="Report summary">
+  <article class="report-kpi report-kpi-revenue">
+    <span class="report-kpi-label">Total paid revenue</span>
+    <strong>₹{{ "{:,.2f}".format(revenue) }}</strong>
+    <small>Payments successfully collected</small>
+  </article>
+  <article class="report-kpi">
+    <span class="report-kpi-label">Flights tracked</span>
+    <strong>{{ occupancy|length }}</strong>
+    <small>Schedules in occupancy report</small>
+  </article>
+  <article class="report-kpi">
+    <span class="report-kpi-label">Revenue periods</span>
+    <strong>{{ monthly_revenue|length }}</strong>
+    <small>Months with booking activity</small>
+  </article>
+  <article class="report-kpi">
+    <span class="report-kpi-label">Passengers tracked</span>
+    <strong>{{ passenger_stats|length }}</strong>
+    <small>Passenger records in the report</small>
+  </article>
+</section>
+
+<section class="report-panel monthly-report-panel" aria-labelledby="monthly-revenue-title">
+  <div class="report-panel-heading">
+    <div><p class="eyebrow"><span></span> REVENUE TREND</p><h2 id="monthly-revenue-title">Monthly revenue</h2></div>
+    <span class="report-panel-note">Paid payments by booking month</span>
+  </div>
+  {% if monthly_revenue %}
+    {% set monthly_peak = monthly_revenue|map(attribute='revenue')|max %}
+    <div class="monthly-revenue-chart">
+      {% for row in monthly_revenue %}
+        <div class="monthly-revenue-row">
+          <span class="monthly-revenue-month">{{ row.month }}</span>
+          <div class="monthly-revenue-track" role="presentation">
+            <span style="width: {% if monthly_peak > 0 %}{{ (row.revenue / monthly_peak * 100)|round(1) }}{% else %}0{% endif %}%"></span>
+          </div>
+          <strong>₹{{ "{:,.2f}".format(row.revenue) }}</strong>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="report-empty">No monthly payment data is available yet.</p>
+  {% endif %}
+</section>
+
+<section class="report-panel report-table-panel" aria-labelledby="occupancy-title">
+  <div class="report-panel-heading">
+    <div><p class="eyebrow"><span></span> CAPACITY OVERVIEW</p><h2 id="occupancy-title">Flight occupancy</h2></div>
+    <span class="report-panel-note">{{ occupancy|length }} flights tracked</span>
+  </div>
+  <div class="table-wrap reports-table-wrap">
+    <table class="reports-table occupancy-report-table">
+      <thead><tr><th>Flight</th><th>Route</th><th>Booked seats</th><th>Available</th><th>Occupancy</th></tr></thead>
+      <tbody>
+        {% for row in occupancy %}
+          <tr>
+            <td><span class="report-flight-number">{{ row.flight_number }}</span></td>
+            <td><span class="report-route">{{ row.origin }} <b aria-hidden="true">→</b> {{ row.destination }}</span></td>
+            <td>{{ row.booked_seats }} <span class="report-muted">/ {{ row.capacity }}</span></td>
+            <td>{{ row.available_seats }}</td>
+            <td>
+              <div class="occupancy-value">
+                <div class="occupancy-track" role="presentation"><span style="width: {{ row.occupancy_percent }}%"></span></div>
+                <strong>{{ "%.2f"|format(row.occupancy_percent) }}%</strong>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td class="report-empty-cell" colspan="5">No flight occupancy data is available yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="report-panel report-table-panel" aria-labelledby="passenger-stats-title">
+  <div class="report-panel-heading">
+    <div><p class="eyebrow"><span></span> CUSTOMER ACTIVITY</p><h2 id="passenger-stats-title">Passenger statistics</h2></div>
+    <span class="report-panel-note">{{ passenger_stats|length }} passengers</span>
+  </div>
+  <div class="table-wrap reports-table-wrap">
+    <table class="reports-table passenger-report-table">
+      <thead><tr><th>#</th><th>Passenger</th><th>Bookings</th><th>Paid spending</th></tr></thead>
+      <tbody>
+        {% for row in passenger_stats %}
+          <tr>
+            <td><span class="report-rank">{{ "%02d"|format(loop.index) }}</span></td>
+            <td><strong class="report-passenger-name">{{ row.name }}</strong></td>
+            <td>{{ row.bookings }}</td>
+            <td><strong class="report-spending">₹{{ "{:,.2f}".format(row.spending) }}</strong></td>
+          </tr>
+        {% else %}
+          <tr><td class="report-empty-cell" colspan="4">No passenger activity is available yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% else %}
+<section class="report-unavailable" role="alert">
+  <span class="report-unavailable-icon" aria-hidden="true">!</span>
+  <div><h2>Reports are unavailable</h2><p>We couldn't load report data. Check the database connection and try again.</p></div>
+</section>
+{% endif %}
 {% endblock %}

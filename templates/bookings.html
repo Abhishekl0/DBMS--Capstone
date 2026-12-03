@@ -1,16 +1,85 @@
 {% extends "base.html" %}
 {% block title %}Bookings - AeroDesk{% endblock %}
 {% block content %}
-<h1>Bookings</h1>
-<div class="table-wrap"><table>
-  <thead><tr><th>Reference</th><th>Passenger</th><th>Flight</th><th>Route</th><th>Seat</th><th>Fare</th><th>Booking</th><th>Payment</th><th></th></tr></thead>
-  <tbody>{% for booking in bookings %}
-    <tr><td>{{ booking.booking_reference }}</td><td>{{ booking.passenger_name }}</td><td>{{ booking.flight_number }}</td>
-    <td>{{ booking.origin }} → {{ booking.destination }}</td><td>{{ booking.seat_number }}</td>
-    <td>₹{{ "%.2f"|format(booking.total_fare) }}</td><td>{{ booking.booking_status }}</td><td>{{ booking.payment_status or 'N/A' }}</td>
-    <td>{% if booking.booking_status != 'Cancelled' %}<form method="post" action="{{ url_for('cancel', booking_id=booking.booking_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="danger">Cancel</button></form>{% endif %}</td></tr>
-  {% else %}
-    <tr><td colspan="9">No bookings yet.</td></tr>
-  {% endfor %}</tbody>
-</table></div>
+<section class="page-heading bookings-heading">
+  <div>
+    <p class="eyebrow"><span></span> RESERVATION MANAGEMENT</p>
+    <h1>{% if current_user.role == 'passenger' %}My bookings{% else %}Bookings overview{% endif %}</h1>
+    <p>Keep track of flight reservations, seats, and payment status.</p>
+  </div>
+  <a class="bookings-primary-link" href="{{ url_for('flights') }}">Find a flight <span aria-hidden="true">→</span></a>
+</section>
+
+{% set confirmed_count = bookings|selectattr('booking_status', 'equalto', 'Confirmed')|list|length %}
+{% set paid_count = bookings|selectattr('payment_status', 'equalto', 'Paid')|list|length %}
+<section class="booking-summary" aria-label="Booking summary">
+  <div class="booking-summary-intro">
+    <span class="booking-summary-mark" aria-hidden="true">BK</span>
+    <div><strong>Reservation activity</strong><small>Snapshot of the bookings in this view</small></div>
+  </div>
+  <div class="booking-summary-metrics">
+    <div><strong>{{ bookings|length }}</strong><span>Total bookings</span></div>
+    <div><strong>{{ confirmed_count }}</strong><span>Confirmed</span></div>
+    <div><strong>{{ paid_count }}</strong><span>Payments received</span></div>
+  </div>
+</section>
+
+<section class="booking-list-section" aria-labelledby="booking-list-title">
+  <div class="booking-list-heading">
+    <div><h2 id="booking-list-title">All reservations</h2><p>Reservation details and current status.</p></div>
+    <span class="booking-count">{{ bookings|length }} {{ 'booking' if bookings|length == 1 else 'bookings' }}</span>
+  </div>
+  <div class="table-wrap bookings-table-wrap">
+    <table class="bookings-table">
+      <thead>
+        <tr><th>Booking</th><th>Passenger</th><th>Flight &amp; route</th><th>Seat</th><th>Fare</th><th>Payment</th></tr>
+      </thead>
+      <tbody>
+        {% for booking in bookings %}
+          <tr>
+            <td>
+              <div class="booking-reference">
+                <strong>{{ booking.booking_reference }}</strong>
+                {% if booking.booking_status == 'Confirmed' %}
+                  <span class="booking-status status-confirmed">Confirmed</span>
+                {% elif booking.booking_status == 'Cancelled' %}
+                  <span class="booking-status status-cancelled">Cancelled</span>
+                {% else %}
+                  <span class="booking-status status-pending">{{ booking.booking_status }}</span>
+                {% endif %}
+              </div>
+            </td>
+            <td><span class="booking-passenger">{{ booking.passenger_name }}</span></td>
+            <td>
+              <div class="booking-flight">
+                <strong>{{ booking.flight_number }}</strong>
+                <span>{{ booking.origin }} <b aria-hidden="true">→</b> {{ booking.destination }}</span>
+              </div>
+            </td>
+            <td><span class="booking-seat">{{ booking.seat_number or '—' }}</span></td>
+            <td><strong class="booking-fare">₹{{ "{:,.2f}".format(booking.total_fare) }}</strong></td>
+            <td>
+              {% if booking.payment_status == 'Paid' %}
+                <span class="booking-status status-paid">Paid</span>
+              {% elif booking.payment_status == 'Refunded' %}
+                <span class="booking-status status-refunded">Refunded</span>
+              {% else %}
+                <span class="booking-status status-unpaid">{{ booking.payment_status or 'N/A' }}</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td class="booking-empty" colspan="6">
+              <span class="booking-empty-icon" aria-hidden="true">BK</span>
+              <strong>No bookings yet</strong>
+              <span>Reservations will appear here once a flight has been booked.</span>
+              <a href="{{ url_for('flights') }}">Browse available flights <span aria-hidden="true">→</span></a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
 {% endblock %}

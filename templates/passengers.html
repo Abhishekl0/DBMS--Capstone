@@ -1,11 +1,68 @@
 {% extends "base.html" %}
 {% block title %}Passengers - AeroDesk{% endblock %}
 {% block content %}
-<h1>Passenger directory</h1>
-<div class="table-wrap"><table>
-  <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Bookings</th></tr></thead>
-  <tbody>{% for passenger in passengers %}
-    <tr><td>{{ passenger.name }}</td><td>{{ passenger.email }}</td><td>{{ passenger.phone or '—' }}</td><td>{{ passenger.booking_count }}</td></tr>
-  {% else %}<tr><td colspan="4">No passenger records.</td></tr>{% endfor %}</tbody>
-</table></div>
+<section class="page-heading passengers-heading">
+  <div>
+    <p class="eyebrow"><span></span> CUSTOMER DIRECTORY</p>
+    <h1>Passenger directory</h1>
+    <p>Review passenger contact details and their booking activity.</p>
+  </div>
+  <a class="passengers-primary-link" href="{{ url_for('bookings') }}">View bookings <span aria-hidden="true">→</span></a>
+</section>
+
+{% if passengers_available %}
+  {% set total_bookings = passengers|sum(attribute='booking_count') %}
+  <section class="passenger-overview booking-summary" aria-label="Passenger summary">
+    <div class="passenger-overview-intro booking-summary-intro">
+      <span class="passenger-overview-mark booking-summary-mark" aria-hidden="true">PAX</span>
+      <div><strong>Passenger activity</strong><small>Contact directory and linked reservations</small></div>
+    </div>
+    <div class="passenger-overview-metrics booking-summary-metrics">
+      <div><strong>{{ passengers|length }}</strong><span>Passengers</span></div>
+      <div><strong>{{ total_bookings }}</strong><span>Linked bookings</span></div>
+    </div>
+  </section>
+
+  <section class="passenger-list-section" aria-labelledby="passenger-list-title">
+    <div class="passenger-list-heading">
+      <div><h2 id="passenger-list-title">All passengers</h2><p>Passenger records in AeroDesk.</p></div>
+      <span class="passenger-count">{{ passengers|length }} {{ 'passenger' if passengers|length == 1 else 'passengers' }}</span>
+    </div>
+    <div class="table-wrap passengers-table-wrap">
+      <table class="passengers-table">
+        <thead><tr><th>Passenger</th><th>Email</th><th>Phone</th><th>Bookings</th></tr></thead>
+        <tbody>
+          {% for passenger in passengers %}
+            <tr>
+              <td>
+                <div class="passenger-identity">
+                  <span class="passenger-avatar" aria-hidden="true">{{ passenger.name[:1]|upper if passenger.name else 'P' }}</span>
+                  <span><strong>{{ passenger.name }}</strong><small>ID #{{ passenger.passenger_id }}</small></span>
+                </div>
+              </td>
+              <td>
+                {% if passenger.email %}
+                  <a class="passenger-contact" href="mailto:{{ passenger.email }}">{{ passenger.email }}</a>
+                {% else %}—{% endif %}
+              </td>
+              <td>
+                {% if passenger.phone %}
+                  <a class="passenger-contact" href="tel:{{ passenger.phone }}">{{ passenger.phone }}</a>
+                {% else %}<span class="passenger-muted">Not provided</span>{% endif %}
+              </td>
+              <td><span class="passenger-booking-count">{{ passenger.booking_count }}</span></td>
+            </tr>
+          {% else %}
+            <tr><td class="passenger-empty" colspan="4">No passenger records are available yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% else %}
+  <section class="passenger-unavailable" role="alert">
+    <span class="passenger-unavailable-icon" aria-hidden="true">!</span>
+    <div><h2>Passenger directory unavailable</h2><p>We couldn't load passenger records. Check the database connection and try again.</p></div>
+  </section>
+{% endif %}
 {% endblock %}

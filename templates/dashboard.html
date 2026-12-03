@@ -1,13 +1,95 @@
 {% extends "base.html" %}
 {% block title %}Dashboard - AeroDesk{% endblock %}
 {% block content %}
-<h1>Dashboard</h1>
+<section class="page-heading dashboard-heading">
+  <div>
+    <p class="eyebrow"><span></span> YOUR AERODESK OVERVIEW</p>
+    <h1>Dashboard</h1>
+    <p>Welcome back, {{ current_user.get('name', 'there') }}. Here's your latest overview.</p>
+  </div>
+  <a class="dashboard-primary-link" href="{{ url_for('flights') }}">Explore flights <span aria-hidden="true">→</span></a>
+</section>
+
 {% if stats %}
-<div class="stats">
-  <article><strong>{{ stats.flights }}</strong><span>Flights</span></article>
-  <article><strong>{{ stats.passengers }}</strong><span>Passengers</span></article>
-  <article><strong>{{ stats.bookings }}</strong><span>Bookings</span></article>
-  <article><strong>₹{{ "%.2f"|format(stats.revenue) }}</strong><span>Revenue</span></article>
-</div>
+<section class="dashboard-stats" aria-label="AeroDesk statistics">
+  <article class="dashboard-stat dashboard-stat-flights">
+    <div class="dashboard-stat-top"><span class="dashboard-stat-label">Total flights</span><span class="dashboard-stat-icon" aria-hidden="true">FLT</span></div>
+    <strong>{{ stats.flights }}</strong>
+    <p>Schedules in the system</p>
+    <a href="{{ url_for('flights') }}">View flight schedules <span aria-hidden="true">→</span></a>
+  </article>
+  <article class="dashboard-stat dashboard-stat-bookings">
+    <div class="dashboard-stat-top"><span class="dashboard-stat-label">Confirmed bookings</span><span class="dashboard-stat-icon" aria-hidden="true">BKG</span></div>
+    <strong>{{ stats.bookings }}</strong>
+    <p>Reservations confirmed</p>
+    <a href="{{ url_for('bookings') }}">Manage bookings <span aria-hidden="true">→</span></a>
+  </article>
+  <article class="dashboard-stat dashboard-stat-passengers">
+    <div class="dashboard-stat-top"><span class="dashboard-stat-label">Passengers</span><span class="dashboard-stat-icon" aria-hidden="true">PAX</span></div>
+    <strong>{{ stats.passengers }}</strong>
+    <p>Passenger records on file</p>
+    {% if current_user.role in ['admin', 'staff'] %}
+      <a href="{{ url_for('passengers') }}">View passengers <span aria-hidden="true">→</span></a>
+    {% else %}
+      <a href="{{ url_for('bookings') }}">View your bookings <span aria-hidden="true">→</span></a>
+    {% endif %}
+  </article>
+  <article class="dashboard-stat dashboard-stat-revenue">
+    <div class="dashboard-stat-top"><span class="dashboard-stat-label">Paid revenue</span><span class="dashboard-stat-icon" aria-hidden="true">₹</span></div>
+    <strong>₹{{ "{:,.2f}".format(stats.revenue) }}</strong>
+    <p>Collected payments</p>
+    {% if current_user.role in ['admin', 'staff'] %}
+      <a href="{{ url_for('reports') }}">Open reports <span aria-hidden="true">→</span></a>
+    {% else %}
+      <a href="{{ url_for('bookings') }}">Review bookings <span aria-hidden="true">→</span></a>
+    {% endif %}
+  </article>
+</section>
+{% else %}
+<section class="dashboard-unavailable" role="status">
+  <span class="dashboard-unavailable-icon" aria-hidden="true">!</span>
+  <div><h2>Statistics are unavailable</h2><p>We couldn't load the latest dashboard figures. Please try again when the database connection is restored.</p></div>
+</section>
 {% endif %}
+
+<section class="dashboard-quick-access" aria-labelledby="dashboard-quick-title">
+  <div class="dashboard-section-heading">
+    <div>
+      <p class="eyebrow"><span></span> WORKSPACE</p>
+      <h2 id="dashboard-quick-title">Quick access</h2>
+    </div>
+    <p>Jump straight to the tools you use most.</p>
+  </div>
+  <div class="dashboard-action-grid">
+    <a class="dashboard-action" href="{{ url_for('flights') }}">
+      <span class="dashboard-action-number">01</span>
+      <span class="dashboard-action-copy"><strong>Flight schedules</strong><small>Browse routes, timings, seats, and fares.</small></span>
+      <span class="dashboard-action-arrow" aria-hidden="true">→</span>
+    </a>
+    <a class="dashboard-action" href="{{ url_for('bookings') }}">
+      <span class="dashboard-action-number">02</span>
+      <span class="dashboard-action-copy"><strong>Bookings</strong><small>Review confirmed reservations and payments.</small></span>
+      <span class="dashboard-action-arrow" aria-hidden="true">→</span>
+    </a>
+    {% if current_user.role in ['admin', 'staff'] %}
+      <a class="dashboard-action" href="{{ url_for('passengers') }}">
+        <span class="dashboard-action-number">03</span>
+        <span class="dashboard-action-copy"><strong>Passenger directory</strong><small>View passenger records and booking activity.</small></span>
+        <span class="dashboard-action-arrow" aria-hidden="true">→</span>
+      </a>
+      <a class="dashboard-action" href="{{ url_for('reports') }}">
+        <span class="dashboard-action-number">04</span>
+        <span class="dashboard-action-copy"><strong>Reports</strong><small>Review revenue and flight occupancy.</small></span>
+        <span class="dashboard-action-arrow" aria-hidden="true">→</span>
+      </a>
+    {% endif %}
+    {% if current_user.role == 'admin' %}
+      <a class="dashboard-action" href="{{ url_for('users') }}">
+        <span class="dashboard-action-number">05</span>
+        <span class="dashboard-action-copy"><strong>User access</strong><small>Manage AeroDesk account permissions.</small></span>
+        <span class="dashboard-action-arrow" aria-hidden="true">→</span>
+      </a>
+    {% endif %}
+  </div>
+</section>
 {% endblock %}

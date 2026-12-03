@@ -1,54 +1,71 @@
 {% extends "base.html" %}
 {% block title %}AeroDesk - Flight Reservations{% endblock %}
 {% block content %}
-<section class="hero-shell">
-  <div class="hero-copy">
-    <p class="eyebrow"><span></span> FLIGHT RESERVATION MANAGEMENT</p>
-    <h1>Where do you<br>want to <em>fly?</em></h1>
-    <p class="hero-lead">Search live schedules, compare available seats, and plan your next journey with AeroDesk.</p>
-  </div>
-
-  <div class="search-card">
-    <div class="trip-tabs" aria-label="Trip type">
-      <button class="trip-tab active" type="button">Round trip</button>
-      <button class="trip-tab" type="button">One way</button>
-      <button class="trip-tab" type="button">Multi-city</button>
+<section class="home-hero">
+  <div class="home-hero-copy">
+    <p class="eyebrow"><span></span> FLIGHT RESERVATIONS, MADE SIMPLE</p>
+    <h1>Find a flight.<br>Find your <em>somewhere.</em></h1>
+    <p class="home-lead">Compare upcoming schedules, choose your seat, and get ready for your next journey.</p>
+    <div class="home-actions">
+      <a class="home-primary-link" href="#flight-search">Search flights <span aria-hidden="true">→</span></a>
+      {% if current_user %}
+        <a class="home-secondary-link" href="{{ url_for('bookings') }}">My bookings</a>
+      {% else %}
+        <a class="home-secondary-link" href="{{ url_for('flights') }}">Browse schedules</a>
+      {% endif %}
     </div>
-    <form class="flight-search" method="get" action="{{ url_for('flights') }}">
-      <label class="search-field">
-        <span>From</span>
-        <input name="from" maxlength="3" placeholder="DEL" autocomplete="off" required>
-        <small>New Delhi</small>
-      </label>
-      <span class="route-divider" aria-hidden="true">⇄</span>
-      <label class="search-field">
-        <span>To</span>
-        <input name="to" maxlength="3" placeholder="BOM" autocomplete="off" required>
-        <small>Mumbai</small>
-      </label>
-      <label class="search-field">
-        <span>Departure</span>
-        <input type="date" name="date" required>
-      </label>
-      <button class="search-button" type="submit" aria-label="Search flights">
-        <span>Search</span>
-        <b aria-hidden="true">→</b>
-      </button>
-    </form>
   </div>
+  <div class="home-photo-caption">
+    <span>FEATURED DESTINATION</span>
+    <strong>Goa, India</strong>
+    <small>Make room for a little sunshine.</small>
+  </div>
+</section>
 
-  <div class="hero-art" aria-hidden="true">
-    <div class="sun"></div>
-    <div class="cloud cloud-one"></div>
-    <div class="cloud cloud-two"></div>
-    <div class="plane">✈</div>
+<section class="home-search-section" id="flight-search" aria-labelledby="home-search-title">
+  <div class="home-section-intro">
+    <div>
+      <p class="eyebrow"><span></span> START PLANNING</p>
+      <h2 id="home-search-title">Search your next flight</h2>
+    </div>
+    <p>Choose your route and departure date to see available flights.</p>
   </div>
+  <form class="home-search-form" method="get" action="{{ url_for('flights') }}">
+    <label class="home-search-field">
+      <span>From</span>
+      <input name="from" maxlength="3" placeholder="e.g. DEL" autocomplete="off" required>
+    </label>
+    <label class="home-search-field">
+      <span>To</span>
+      <input name="to" maxlength="3" placeholder="e.g. BOM" autocomplete="off" required>
+    </label>
+    <label class="home-search-field">
+      <span>Departure date</span>
+      <input type="date" name="date" required>
+    </label>
+    <button class="home-search-button" type="submit">Search flights <span aria-hidden="true">→</span></button>
+  </form>
+</section>
+
+<section class="home-benefits" aria-label="AeroDesk benefits">
+  <article class="home-benefit">
+    <span class="benefit-number">01</span>
+    <div><h3>Explore schedules</h3><p>Compare routes, timings, seats, and fares in one place.</p></div>
+  </article>
+  <article class="home-benefit">
+    <span class="benefit-number">02</span>
+    <div><h3>Book with ease</h3><p>Choose an available flight and reserve a seat in a few steps.</p></div>
+  </article>
+  <article class="home-benefit">
+    <span class="benefit-number">03</span>
+    <div><h3>Stay organized</h3><p>Find your booking details whenever you need them.</p></div>
+  </article>
 </section>
 
 <section class="popular-section">
   <div class="section-heading">
     <div>
-      <p class="eyebrow"><span></span> EXPLORE</p>
+      <p class="eyebrow"><span></span> FIND INSPIRATION</p>
       <h2>Popular destinations</h2>
     </div>
     <a href="{{ url_for('flights') }}">View all flights <b>→</b></a>
